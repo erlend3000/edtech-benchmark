@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EdTech Teacher Onboarding Benchmark</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F5F0;
+    --surface: #FFFFFF;
+    --border: #E2DDD5;
+    --text: #1A1814;
+    --text-2: #5C5750;
+    --text-3: #9E9890;
+    --accent: #2D5A3D;
+    --accent-light: #EAF2ED;
+    --amber: #8B5E00;
+    --amber-light: #FDF3DC;
+    --blue: #1A3A6B;
+    --blue-light: #E8EFF9;
+    --teal: #0F5F5B;
+    --teal-light: #E3F4F3;
+    --gray-light: #F1EFE9;
+    --coral: #8B2A1A;
+    --coral-light: #FCEAE6;
+    --dot-on: #2D5A3D;
+    --dot-off: #DDD9D2;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .main {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .top-bar-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .top-bar-meta {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: 0.06em;
+  }
+
+  .legend {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    padding: 0.875rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 1.25rem;
+    align-items: center;
+  }
+
+  .legend-title {
+    font-size: 11px;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--text-2);
+  }
+
+  .legend-dots { display: flex; gap: 3px; }
+  .legend-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+  }
+
+  .controls-label {
+    font-size: 11px;
+    color: var(--text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+
+  .filter-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text-2);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+
+  .filter-btn:hover { border-color: #B0A89E; color: var(--text); }
+  .filter-btn.active { background: var(--text); border-color: var(--text); color: #F7F5F0; }
+
+  .results-info {
+    font-size: 12px;
+    color: var(--text-3);
+    margin-left: auto;
+    white-space: nowrap;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: box-shadow 0.2s, border-color 0.2s;
+  }
+
+  .card:hover { border-color: #C5BFB5; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+
+  .card-top { display: flex; align-items: flex-start; gap: 12px; }
+
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card-icon img {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    display: block;
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+
+  .card-icon .fallback {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-3);
+    font-family: 'DM Mono', monospace;
+    display: none;
+  }
+
+  .card-title { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.2; }
+  .card-tagline { font-size: 12px; color: var(--text-3); margin-top: 3px; line-height: 1.4; }
+
+  .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  .b-green  { background: var(--accent-light); color: var(--accent); }
+  .b-amber  { background: var(--amber-light);  color: var(--amber); }
+  .b-blue   { background: var(--blue-light);   color: var(--blue); }
+  .b-teal   { background: var(--teal-light);   color: var(--teal); }
+  .b-gray   { background: var(--gray-light);   color: var(--text-2); }
+  .b-coral  { background: var(--coral-light);  color: var(--coral); }
+
+  .ratings { display: flex; flex-direction: column; gap: 6px; }
+
+  .rating-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .rating-label { font-size: 11px; color: var(--text-3); white-space: nowrap; min-width: 110px; }
+  .dots { display: flex; gap: 4px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dot-off); }
+  .dot.on { background: var(--dot-on); }
+
+  .divider { height: 1px; background: var(--border); }
+
+  .links-section { display: flex; flex-direction: column; gap: 4px; }
+
+  .link-header {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-3);
+    margin-bottom: 2px;
+  }
+
+  .link-item {
+    font-size: 12px;
+    color: #2563A8;
+    text-decoration: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    line-height: 1.4;
+    padding: 1px 0;
+  }
+
+  .link-item::before { content: '↗'; font-size: 10px; margin-top: 2px; opacity: 0.5; flex-shrink: 0; }
+  .link-item:hover { text-decoration: underline; }
+
+  .note-text {
+    font-size: 11.5px;
+    color: var(--text-2);
+    line-height: 1.55;
+    padding-top: 2px;
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 600px) {
+    .main { padding: 1.25rem 1rem 3rem; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="main">
+
+  <div class="top-bar">
+    <span class="top-bar-title">EdTech Teacher Onboarding Benchmark</span>
+    <span class="top-bar-meta">14 tools &nbsp;·&nbsp; 2025–26</span>
+  </div>
+
+  <div class="legend">
+    <span class="legend-title">Rating scale</span>
+    <div class="legend-item">
+      <div class="legend-dots">
+        <div class="legend-dot" style="background:var(--dot-on)"></div>
+        <div class="legend-dot" style="background:var(--dot-off)"></div>
+        <div class="legend-dot" style="background:var(--dot-off)"></div>
+        <div class="legend-dot" style="background:var(--dot-off)"></div>
+        <div class="legend-dot" style="background:var(--dot-off)"></div>
+      </div>
+      Minimal
+    </div>
+    <div class="legend-item">
+      <div class="legend-dots">
+        <div class="legend-dot" style="background:var(--dot-on)"></div>
+        <div class="legend-dot" style="background:var(--dot-on)"></div>
+        <div class="legend-dot" style="background:var(--dot-on)"></div>
+        <div class="legend-dot" style="background:var(--dot-off)"></div>
+        <div class="legend-dot" style="background:var(--dot-off)"></div>
+      </div>
+      Moderate
+    </div>
+    <div class="legend-item">
+      <div class="legend-dots">
+        <div class="legend-dot" style="background:var(--dot-on)"></div>
+        <div class="legend-dot" style="background:var(--dot-on)"></div>
+        <div class="legend-dot" style="background:var(--dot-on)"></div>
+        <div class="legend-dot" style="background:var(--dot-on)"></div>
+        <div class="legend-dot" style="background:var(--dot-on)"></div>
+      </div>
+      Best-in-class
+    </div>
+  </div>
+
+  <div class="controls">
+    <span class="controls-label">Filter by:</span>
+    <button class="filter-btn active" onclick="filter('all',this)">All tools</button>
+    <button class="filter-btn" onclick="filter('cert',this)">Certification</button>
+    <button class="filter-btn" onclick="filter('live',this)">Live PD</button>
+    <button class="filter-btn" onclick="filter('coaching',this)">Coaching support</button>
+    <button class="filter-btn" onclick="filter('admin',this)">Admin resources</button>
+    <span class="results-info" id="results-info">14 tools</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const tools = [
+  {
+    name: "MagicSchool AI",
+    domain: "magicschool.ai",
+    favicon: "https://www.magicschool.ai/favicon.ico",
+    color: "#6B21F0",
+    tagline: "AI productivity platform for planning, assessment & differentiation",
+    tags: ["cert","live","coaching","admin"],
+    badges: [
+      {t:"Certification courses (L1 & L2)", c:"b-green"},
+      {t:"Live webinars", c:"b-blue"},
+      {t:"Training decks & one-pagers", c:"b-teal"},
+      {t:"White-glove district onboarding", c:"b-amber"},
+      {t:"Customer Success Manager", c:"b-gray"}
+    ],
+    ratings: {pd:5, helpCenter:5, districtOnboarding:5, coachResources:4},
+    note: "Industry leader for onboarding. Every district gets a dedicated Customer Success Manager and access to a full PD resource hub — training decks, YouTube channel, live webinars, and a certification program.",
+    links: [
+      {url:"https://www.magicschool.ai/professional-development", label:"PD hub — training decks, webinars & one-pagers"},
+      {url:"https://www.magicschool.ai/certification-courses", label:"Certification courses (Level 1 & 2)"},
+      {url:"https://www.magicschool.ai/magicschool-for-districts", label:"District onboarding info"},
+      {url:"https://www.magicschool.ai/webinars", label:"Live & on-demand webinars"},
+    ]
+  },
+  {
+    name: "SchoolAI",
+    domain: "schoolai.com",
+    favicon: "https://schoolai.com/favicon.ico",
+    color: "#0F4C81",
+    tagline: "Personalized AI learning with Spaces & Mission Control",
+    tags: ["cert","live","coaching","admin"],
+    badges: [
+      {t:"Level 1 / 2 / Train the Trainer", c:"b-green"},
+      {t:"Live instructor-led sessions", c:"b-blue"},
+      {t:"Weekly office hours", c:"b-teal"},
+      {t:"Premade PD presentation", c:"b-amber"},
+      {t:"AI Readiness tool", c:"b-gray"}
+    ],
+    ratings: {pd:5, helpCenter:4, districtOnboarding:4, coachResources:5},
+    note: "Three certification tiers including Train the Trainer. Community of 12K+ educators, weekly office hours, and live instructor-led sessions make this a standout for coach-led rollouts.",
+    links: [
+      {url:"https://schoolai.com/professional-development", label:"PD page — courses, live sessions & resource library"},
+      {url:"https://help.schoolai.com/en/articles/10347398-schoolai-overview-professional-development-presentation", label:"Premade PD presentation for teachers"},
+      {url:"https://schoolai.com/spaces/schoolai-initial-onboarding", label:"Initial onboarding Space"},
+      {url:"https://help.schoolai.com", label:"Help Center"},
+    ]
+  },
+  {
+    name: "NoRedInk",
+    domain: "noredink.com",
+    favicon: "https://www.noredink.com/favicon.ico",
+    color: "#B91C1C",
+    tagline: "Adaptive grammar & writing curriculum for grades 5–12",
+    tags: ["cert","live","coaching","admin"],
+    badges: [
+      {t:"NoRedInk Academy (full PD platform)", c:"b-green"},
+      {t:"Live PD sessions (Premium)", c:"b-blue"},
+      {t:"Admin Hub & PLC resources", c:"b-teal"},
+      {t:"Customer Success team", c:"b-amber"},
+      {t:"Innovative Educator badge", c:"b-gray"}
+    ],
+    ratings: {pd:5, helpCenter:5, districtOnboarding:5, coachResources:4},
+    note: "NoRedInk Academy is one of the most comprehensive PD platforms in this space — dedicated admin hub, PLC resources, live webinars, self-paced courses, coach observation tools, and custom state-aligned resources.",
+    links: [
+      {url:"https://academy.noredink.com/", label:"NoRedInk Academy (full PD & onboarding platform)"},
+      {url:"https://academy.noredink.com/page/admin-hub", label:"Admin Hub — reports, PLC & observation tools"},
+      {url:"https://academy.noredink.com/page/course-catalogue", label:"Course catalog — self-paced learning"},
+      {url:"https://academy.noredink.com/support-teachers-throughout-the-year", label:"Supporting teachers throughout the year"},
+      {url:"https://www.noredink.com/insights/webinars/", label:"Webinar library"},
+      {url:"https://www.noredink.com/product/why-premium/", label:"Premium — live PD & Customer Success info"},
+    ]
+  },
+  {
+    name: "Writable",
+    domain: "writable.com",
+    favicon: "https://www.writable.com/favicon.ico",
+    color: "#0369A1",
+    tagline: "Scaffolded writing & AI feedback for grades 3–12 (from HMH)",
+    tags: ["cert","live","coaching","admin"],
+    badges: [
+      {t:"Writable Academy (PD platform)", c:"b-green"},
+      {t:"Live & on-demand courses", c:"b-blue"},
+      {t:"Live chat support", c:"b-teal"},
+      {t:"District rollout support", c:"b-amber"},
+      {t:"Classroom Success team", c:"b-gray"}
+    ],
+    ratings: {pd:5, helpCenter:5, districtOnboarding:4, coachResources:4},
+    note: "Writable Academy hosts live events, on-demand courses, and curated educator guides. Backed by HMH with a Classroom Success team via live chat. Strong for district curriculum alignment with a 'My District' shared assignment space.",
+    links: [
+      {url:"https://www.writable.com/academy/", label:"Writable Academy — live events, courses & guides"},
+      {url:"https://www.writable.com/unparalleled-support/", label:"Support overview — Academy, podcast & live chat"},
+      {url:"https://www.writable.com/fits-district-goals/", label:"District alignment & reporting tools"},
+      {url:"https://help.writable.com", label:"Help Center"},
+    ]
+  },
+  {
+    name: "Quill.org",
+    domain: "quill.org",
+    favicon: "https://www.quill.org/favicon.ico",
+    color: "#166534",
+    tagline: "Free, nonprofit grammar & writing practice — 12M+ students",
+    tags: ["live","coaching","admin"],
+    badges: [
+      {t:"Two PD sessions (District Premium)", c:"b-green"},
+      {t:"60-min onboarding session", c:"b-blue"},
+      {t:"Professional Learning Manager", c:"b-teal"},
+      {t:"Admin Premium Hub dashboard", c:"b-amber"},
+      {t:"Free forever — no license cost", c:"b-gray"}
+    ],
+    ratings: {pd:3, helpCenter:5, districtOnboarding:4, coachResources:3},
+    note: "District Premium includes two live virtual PD sessions (Getting Started + Leveraging Diagnostics) with a dedicated Professional Learning Manager. Core tool is completely free — PD is lighter than paid competitors, but the onboarding guide and Help Center are thorough.",
+    links: [
+      {url:"https://support.quill.org/en/articles/1225694-how-does-premium-professional-development-work", label:"How Premium PD works (2 sessions + PLM)"},
+      {url:"https://support.quill.org/en/articles/6318414-onboarding-guide", label:"Teacher onboarding guide"},
+      {url:"https://support.quill.org/en/articles/8219066-how-can-i-help-teachers-get-started-school-district-premium-admin", label:"Admin guide — helping teachers get started"},
+      {url:"https://support.quill.org/en/collections/64373-getting-started-for-teachers", label:"Getting Started collection (Help Center)"},
+      {url:"https://www.quill.org/teacher-center/topic/best-practices", label:"Teacher Center — best practices"},
+    ]
+  },
+  {
+    name: "Canva for Education",
+    domain: "canva.com",
+    favicon: "https://static.canva.com/web/images/favicon.ico",
+    color: "#7D2AE8",
+    tagline: "Visual design & content creation — free for all K–12",
+    tags: ["cert","admin"],
+    badges: [
+      {t:"Certification via Design School", c:"b-green"},
+      {t:"~90-min admin launch course", c:"b-blue"},
+      {t:"SSO + LMS integration (free)", c:"b-teal"},
+      {t:"Dedicated district resources site", c:"b-amber"},
+      {t:"Global teacher community", c:"b-gray"}
+    ],
+    ratings: {pd:4, helpCenter:5, districtOnboarding:5, coachResources:3},
+    note: "Best-in-class technical onboarding for district admins — free SSO setup, LMS integration, and a structured 90-minute admin course via Design School. PD training included at no cost. Lighter on classroom coaching resources.",
+    links: [
+      {url:"https://www.canva.com/design-school/courses/launching-canva-for-education", label:"Launching Canva Education (admin course, ~90 min)"},
+      {url:"https://public.canva.site/canva-edu-district-resources/", label:"District resource hub (one-stop shop)"},
+      {url:"https://public.canva.site/teacherresources", label:"Teacher resources from Design School"},
+      {url:"https://www.canva.com/education/schools/", label:"Canva for Districts — get started"},
+    ]
+  },
+  {
+    name: "Snorkl",
+    domain: "snorkl.app",
+    favicon: "https://snorkl.app/favicon.ico",
+    color: "#0E7490",
+    tagline: "AI feedback on students' multimodal reasoning recordings",
+    tags: ["cert","coaching"],
+    badges: [
+      {t:"Certification course", c:"b-green"},
+      {t:"Dedicated Snorkl contact (Premium)", c:"b-teal"},
+      {t:"PD + thought partnership", c:"b-amber"},
+      {t:"Help Center", c:"b-gray"}
+    ],
+    ratings: {pd:3, helpCenter:4, districtOnboarding:4, coachResources:3},
+    note: "Premium districts get a dedicated Snorkl team member for PD and support throughout the year. Certification course available separately. Partnership-first philosophy — not just setup, but ongoing support.",
+    links: [
+      {url:"https://certification.snorkl.app/", label:"Certification course"},
+      {url:"https://help.snorkl.app/en/collections/11345190-getting-started", label:"Getting Started — Help Center"},
+      {url:"https://help.snorkl.app/en/", label:"Full Help Center"},
+    ]
+  },
+  {
+    name: "Book Creator",
+    domain: "bookcreator.com",
+    favicon: "https://bookcreator.com/favicon.ico",
+    color: "#DC2626",
+    tagline: "Digital book creation & portfolios across all subjects",
+    tags: ["live","coaching","admin"],
+    badges: [
+      {t:"Teacher Success Managers", c:"b-green"},
+      {t:"Customized PD training", c:"b-blue"},
+      {t:"Webinars & live events", c:"b-teal"},
+      {t:"Certified Author course", c:"b-amber"},
+      {t:"Rollout support included", c:"b-gray"}
+    ],
+    ratings: {pd:4, helpCenter:4, districtOnboarding:4, coachResources:3},
+    note: "Dedicated Teacher Success Managers deliver customized PD training. Updated Certified Author course with 20+ new features. District implementations include rollout support from day one.",
+    links: [
+      {url:"https://bookcreator.com/schools-districts/", label:"Schools & districts — PD & Teacher Success Managers"},
+      {url:"https://bookcreator.com/category/professional-development/", label:"PD blog — webinars, resources & courses"},
+      {url:"https://help.bookcreator.com", label:"Help Center"},
+    ]
+  },
+  {
+    name: "Short Answer",
+    domain: "myshortanswer.com",
+    favicon: "https://myshortanswer.com/favicon.ico",
+    color: "#1D4ED8",
+    tagline: "AI-assisted writing instruction & formative assessment",
+    tags: ["live","coaching"],
+    badges: [
+      {t:"Half-day flagship PD workshop", c:"b-green"},
+      {t:"Admin-focused workshop version", c:"b-blue"},
+      {t:"1-on-1 coaching (with license)", c:"b-amber"},
+      {t:"Shorter topical PD sessions", c:"b-teal"},
+      {t:"Keynotes available", c:"b-gray"}
+    ],
+    ratings: {pd:4, helpCenter:3, districtOnboarding:3, coachResources:4},
+    note: "Unique among this group: Short Answer offers its own live PD workshops, including an admin-focused version. License holders get 1-on-1 coaching support. Strong for schools wanting facilitated PD, not just self-serve resources.",
+    links: [
+      {url:"https://myshortanswer.com/professional-development/", label:"PD & workshops — flagship + shorter sessions"},
+      {url:"https://myshortanswer.com", label:"Short Answer main site"},
+    ]
+  },
+  {
+    name: "Curipod",
+    domain: "curipod.com",
+    favicon: "https://curipod.com/favicon.ico",
+    color: "#7C3AED",
+    tagline: "AI-generated interactive lessons with live student response",
+    tags: ["live","cert"],
+    badges: [
+      {t:"On-demand PD courses", c:"b-green"},
+      {t:"Training & PD page", c:"b-blue"},
+      {t:"Slack community", c:"b-teal"},
+      {t:"Help Center", c:"b-gray"}
+    ],
+    ratings: {pd:3, helpCenter:3, districtOnboarding:2, coachResources:2},
+    note: "Self-paced PD courses available and a Slack community for educators. Less structured for admin and coach-led rollouts. Works well for individual teacher adoption; district-level support is lighter.",
+    links: [
+      {url:"https://curipod.com/c/training-and-professional-development", label:"Training & Professional Development"},
+      {url:"https://help.curipod.com", label:"Help Center"},
+    ]
+  },
+  {
+    name: "Knowt",
+    domain: "knowt.com",
+    favicon: "https://knowt.com/favicon.ico",
+    color: "#0F766E",
+    tagline: "AI flashcards, quizzes & study tools — Quizlet alternative",
+    tags: ["live","coaching"],
+    badges: [
+      {t:"Teacher Ambassador program", c:"b-green"},
+      {t:"PD resources page", c:"b-blue"},
+      {t:"Free DPA signing", c:"b-teal"},
+      {t:"schools@knowt.com support", c:"b-gray"}
+    ],
+    ratings: {pd:2, helpCenter:3, districtOnboarding:3, coachResources:2},
+    note: "PD is primarily ambassador-driven — teachers who join the program host quarterly PD sessions and get 1-on-1 team access. Not a structured district onboarding package, but solid self-serve support.",
+    links: [
+      {url:"https://knowt.com/knowt-professional-development-resources", label:"PD resources for teachers"},
+      {url:"https://knowt.com/teachers", label:"Teacher center — tools & info"},
+      {url:"https://knowt.com/school", label:"School & district info"},
+    ]
+  },
+  {
+    name: "WeWillWrite",
+    domain: "wewillwrite.com",
+    favicon: "https://wewillwrite.com/favicon.ico",
+    color: "#2563EB",
+    tagline: "Collaborative, gamified writing challenges — K–12, no AI content",
+    tags: ["live","admin"],
+    badges: [
+      {t:"District page + booking link", c:"b-green"},
+      {t:"Teacher Ambassador community", c:"b-blue"},
+      {t:"Admin license setup guide", c:"b-teal"},
+      {t:"Resources hub", c:"b-gray"},
+      {t:"Early-stage platform", c:"b-amber"}
+    ],
+    ratings: {pd:2, helpCenter:3, districtOnboarding:2, coachResources:2},
+    note: "Very new (launched at SXSW EDU 2025), already 50K+ teachers. District page lets admins book a conversation, activate licenses, and find state DPAs. PD is primarily community-driven; no structured certification or formal coach resources yet.",
+    links: [
+      {url:"https://wewillwrite.com/district", label:"Getting started for schools & districts"},
+      {url:"https://wewillwrite.com/resources", label:"Resources hub — admin guides, DPAs, accessibility"},
+      {url:"https://wewillwrite.com/community", label:"Teacher Ambassador community"},
+      {url:"https://wewillwrite.com/faq", label:"Help Center / FAQ"},
+    ]
+  },
+  {
+    name: "Frankenstories",
+    domain: "frankenstories.writelike.org",
+    favicon: "https://frankenstories.writelike.org/favicon.ico",
+    color: "#9A3412",
+    tagline: "Collaborative creative writing game — any subject, gr. 4–10",
+    tags: ["live"],
+    badges: [
+      {t:"Extensive PD guide (Writelike)", c:"b-green"},
+      {t:"Narrative & genre PD lessons", c:"b-blue"},
+      {t:"Teacher resources page", c:"b-gray"},
+      {t:"Free to use", c:"b-teal"}
+    ],
+    ratings: {pd:2, helpCenter:3, districtOnboarding:2, coachResources:2},
+    note: "Writelike.org hosts a solid teacher PD guide and subject-specific PD lessons (narrative, argument, etc.). No formal district onboarding or coach certification. Best for teachers who discover it organically and champion it internally.",
+    links: [
+      {url:"https://writelike.org/lessons/teaching-with-frankenstories", label:"Teaching with Frankenstories — full PD guide"},
+      {url:"https://writelike.org/lessons/teaching-narrative-writing-with-frankenstories", label:"Narrative writing PD lesson"},
+      {url:"https://frankenstories.writelike.org/resources", label:"Teacher resources page"},
+    ]
+  },
+  {
+    name: "Groovelit",
+    domain: "groovelit.com",
+    favicon: "https://groovelit.com/favicon.ico",
+    color: "#6D28D9",
+    tagline: "Gamified AI writing practice — grades 5–10 (ELA focus)",
+    tags: [],
+    badges: [
+      {t:"Free forever plan", c:"b-gray"},
+      {t:"Resource site (prompts & tools)", c:"b-green"},
+      {t:"Early-stage platform", c:"b-amber"}
+    ],
+    ratings: {pd:1, helpCenter:2, districtOnboarding:1, coachResources:1},
+    note: "Early-stage tool with no structured PD, admin onboarding, or coach resources found. Offers a resource site with free prompts and mini-lessons. High teacher enthusiasm — worth tracking as it matures.",
+    links: [
+      {url:"https://resources.groovelit.com/", label:"Resource center — prompts & teaching tools"},
+      {url:"https://groovelit.com", label:"Groovelit — get started as a teacher"},
+    ]
+  },
+];
+
+function dots(n, max=5) {
+  return Array.from({length:max}, (_,i) =>
+    `<div class="dot${i < n ? ' on' : ''}"></div>`
+  ).join('');
+}
+
+// Smart favicon loader: tries direct favicon, then DuckDuckGo CDN, then initial letter fallback
+function faviconImg(t) {
+  const initials = t.name.replace(/[^A-Za-z]/g,'').charAt(0).toUpperCase();
+  const bgColor = t.color || '#888';
+  // We use a chain of onerror handlers to try multiple sources
+  return `<img
+    src="${t.favicon}"
+    alt="${t.name}"
+    onerror="
+      if(!this.dataset.tried2){
+        this.dataset.tried2=1;
+        this.src='https://icons.duckduckgo.com/ip3/${t.domain}.ico';
+      } else if(!this.dataset.tried3){
+        this.dataset.tried3=1;
+        this.src='https://www.google.com/s2/favicons?domain=${t.domain}&sz=64';
+      } else {
+        this.style.display='none';
+        this.nextElementSibling.style.display='flex';
+      }
+    "
+  />
+  <span class="fallback" style="display:none;width:100%;height:100%;align-items:center;justify-content:center;background:${bgColor};color:#fff;font-size:14px;font-weight:700;border-radius:9px;">${initials}</span>`;
+}
+
+function renderCard(t) {
+  return `
+  <div class="card" data-tags="${t.tags.join(' ')}">
+    <div class="card-top">
+      <div class="card-icon">${faviconImg(t)}</div>
+      <div>
+        <div class="card-title">${t.name}</div>
+        <div class="card-tagline">${t.tagline}</div>
+      </div>
+    </div>
+    <div class="badges">${t.badges.map(b=>`<span class="badge ${b.c}">${b.t}</span>`).join('')}</div>
+    <div class="ratings">
+      <div class="rating-row"><span class="rating-label">PD offerings</span><div class="dots">${dots(t.ratings.pd)}</div></div>
+      <div class="rating-row"><span class="rating-label">Help Center</span><div class="dots">${dots(t.ratings.helpCenter)}</div></div>
+      <div class="rating-row"><span class="rating-label">District onboarding</span><div class="dots">${dots(t.ratings.districtOnboarding)}</div></div>
+      <div class="rating-row"><span class="rating-label">Coach resources</span><div class="dots">${dots(t.ratings.coachResources)}</div></div>
+    </div>
+    <div class="divider"></div>
+    <div class="links-section">
+      <div class="link-header">Key links</div>
+      ${t.links.map(l=>`<a class="link-item" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join('')}
+    </div>
+    <p class="note-text">${t.note}</p>
+  </div>`;
+}
+
+function filter(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const cards = document.querySelectorAll('.card');
+  let visible = 0;
+  cards.forEach(c=>{
+    const show = tag==='all' || c.dataset.tags.includes(tag);
+    c.style.display = show ? '' : 'none';
+    if(show) visible++;
+  });
+  document.getElementById('results-info').textContent = `${visible} tool${visible!==1?'s':''}`;
+}
+
+document.getElementById('grid').innerHTML = tools.map(renderCard).join('');
+</script>
+</body>
+</html>
